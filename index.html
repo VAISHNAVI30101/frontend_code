@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+
+  <style>
+    /* ---------- Global Styles ---------- */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(120deg, #74b9ff, #a29bfe);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #2d3436;
+    }
+
+    header {
+      background-color: rgba(45,52,54,0.12);
+      color: white;
+      text-align: center;
+      padding: 24px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 20px;
+      width: calc(100% - 40px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg,#6c5ce7,#00b894);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background-color: #2d3436;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(45,52,54,0.12);
+    }
+
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.14); }
+
+    .filter {
+      background: rgba(255,255,255,0.18);
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ---------- Add Task Modal ---------- */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10,10,10,0.45);
+      justify-content: center;
+      align-items: center;
+      z-index: 1200;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: linear-gradient(180deg,#ffffff 0%, #f8f9fb 100%);
+      padding: 26px;
+      border-radius: 14px;
+      width: 420px;
+      max-width: 96%;
+      animation: popup 0.28s cubic-bezier(.2,.9,.3,1);
+      box-shadow: 0 14px 40px rgba(2,6,23,0.12);
+    }
+
+    @keyframes popup {
+      from { transform: translateY(16px) scale(.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-content h2 {
+      margin-bottom: 12px;
+      color: #2d3436;
+      text-align: left;
+      font-size: 20px;
+    }
+
+    .modal-content label {
+      display:block;
+      font-size: 13px;
+      margin-top: 8px;
+      color: #636e72;
+    }
+
+    .modal-content input,
+    .modal-content select,
+    .modal-content textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 8px 0 6px;
+      border: 1px solid #e6eef8;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display:flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .close-btn {
+      background-color: #d63031;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ---------- Task Grid ---------- */
+    .task-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .task-card {
+      background: rgba(255,255,255,0.96);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(2,6,23,0.06);
+      transition: transform .18s ease, box-shadow .18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .task-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(2,6,23,0.08);
+    }
+
+    .task-top {
+      display:flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .task-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #2d3436;
+      line-height: 1.1;
+    }
+
+    .task-desc {
+      color: #636e72;
+      font-size: 13px;
+      margin: 10px 0;
+      min-height: 36px;
+    }
+
+    .task-meta {
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .high { background: linear-gradient(90deg,#ff6b6b,#ff7675); color: #fff; }
+    .medium { background: linear-gradient(90deg,#ffd166,#ffb86b); color: #2d3436; }
+    .low { background: linear-gradient(90deg,#55efc4,#2ed573); color: #fff; }
+
+    .status {
+      font-size: 13px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.04);
+      color: #636e72;
+      font-weight: 600;
+    }
+
+    .card-actions {
+      display:flex;
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .small {
+      padding:6px 8px;
+      font-size:13px;
+      border-radius:8px;
+      background: rgba(45,52,54,0.06);
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    footer {
+      text-align:center;
+      padding:18px 10px;
+      color: rgba(255,255,255,0.9);
+      font-size:14px;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width:600px){
+      .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .brand { justify-content: center; }
+    }
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="brand" style="gap:14px;">
+        <div class="logo">TM</div>
+        <div>
+          <div class="title">Task Manager</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:4px;">Manage tasks beautifully</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="flex:1;">
+    <div class="topbar">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn" id="addTaskBtn">+ New Task</button>
+        <div class="filter">Filter: 
+          <select id="filterStatus" style="background:transparent;border:0;color:#fff;font-weight:700;outline:none;">
+            <option value="all">All</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="searchInput" placeholder="Search tasks..." style="padding:10px 12px;border-radius:10px;border:0;outline:none;min-width:220px;" />
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+    </div>
+
+    <!-- Task Display -->
+    <div class="task-container" id="taskContainer"></div>
+  </main>
+
+  <div class="container" style="max-width:1100px;">
+    <footer>Made with ❤️ by You — Task Manager Project</footer>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="taskModal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="addTaskTitle">
+      <h2 id="addTaskTitle">Add New Task</h2>
+
+      <label for="taskTitle">Title</label>
+      <input type="text" id="taskTitle" placeholder="e.g. Create landing page" required />
+
+      <label for="taskDesc">Description</label>
+      <textarea id="taskDesc" rows="3" placeholder="Describe the task..."></textarea>
+
+      <label for="priority">Priority</label>
+      <select id="priority">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+
+      <label for="dueDate">Due Date</label>
+      <input type="date" id="dueDate" />
+
+      <div class="modal-actions">
+        <button class="btn" id="saveTask">Save</button>
+        <button class="close-btn" id="closeModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM Elements
+    const modal = document.getElementById("taskModal");
+    const addTaskBtn = document.getElementById("addTaskBtn");
+    const closeModal = document.getElementById("closeModal");
+    const saveTask = document.getElementById("saveTask");
+    const taskContainer = document.getElementById("taskContainer");
+    const filterStatus = document.getElementById("filterStatus");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+
+    // Show modal
+    addTaskBtn.addEventListener("click", () => {
+      modal.style.display = "flex";
+      modal.setAttribute('aria-hidden', 'false');
+      document.getElementById('taskTitle').focus();
+    });
+
+    // Close modal
+    closeModal.addEventListener("click", () => {
+      closeTaskModal();
+    });
+
+    function closeTaskModal(){
+      modal.style.display = "none";
+      modal.setAttribute('aria-hidden', 'true');
+      // reset form
+      document.getElementById("taskTitle").value = "";
+      document.getElementById("taskDesc").value = "";
+      document.getElementById("priority").value = "Medium";
+      document.getElementById("dueDate").value = "";
+    }
+
+    // Store Tasks (persist to localStorage for demo)
+    let tasks = JSON.parse(localStorage.getItem('tm_tasks') || '[]');
+
+    // Save task
+    saveTask.addEventListener("click", () => {
+      const title = document.getElementById("taskTitle").value.trim();
+      const desc = document.getElementById("taskDesc").value.trim();
+      const priority = document.getElementById("priority").value;
+      const dueDate = document.getElementById("dueDate").value;
+
+      if (!title) {
+        alert("Please enter task title!");
+        return;
+      }
+
+      const newTask = {
+        id: Date.now(),
+        title,
+        desc,
+        priority,
+        dueDate,
+        status: "Pending",
+        createdAt: new Date().toISOString()
+      };
+
+      tasks.push(newTask);
+      localStorage.setItem('tm_tasks', JSON.stringify(tasks));
+      displayTasks();
+      closeTaskModal();
+    });
+
+    // Display tasks
+    function displayTasks() {
+      taskContainer.innerHTML = "";
+      const filter = filterStatus.value;
+      const query = searchInput.value.trim().toLowerCase();
+
+      const filtered = tasks.filter(t => {
+        const matchStatus = filter === 'all' ? true : t.status === filter;
+        const matchQuery = t.title.toLowerCase().includes(query) || (t.desc || '').toLowerCase().includes(query);
+        return matchStatus && matchQuery;
+      });
+
+      if(filtered.length === 0){
+        taskContainer.innerHTML = '<div style="color:#fff;padding:18px;">No tasks yet — add a new task to get started.</div>';
+        return;
+      }
+
+      filtered.forEach(task => {
+        const card = document.createElement("div");
+        card.classList.add("task-card");
+
+        const due = task.dueDate ? `📅 ${task.dueDate}` : 'No due date';
+        const badgeClass = task.priority.toLowerCase();
+
+        card.innerHTML = `
+          <div class="task-top">
+            <div>
+              <div class="task-title">${escapeHtml(task.title)}</div>
+              <div class="task-desc">${escapeHtml(task.desc || 'No description')}</div>
+            </div>
+            <div>
+              <div class="badge ${badgeClass}">${task.priority}</div>
+            </div>
+          </div>
+
+          <div class="task-meta">
+            <div class="status">${task.status}</div>
+            <div style="text-align:right;">
+              <div style="font-size:12px;color:#636e72;margin-bottom:6px;">${due}</div>
+              <div class="card-actions">
+                <button class="small" onclick="changeStatus(${task.id}, 'Pending')">Pending</button>
+                <button class="small" onclick="changeStatus(${task.id}, 'In Progress')">In Progress</button>
+                <button class="small" onclick="changeStatus(${task.id}, 'Completed')">Completed</button>
+                <button class="small" onclick="deleteTask(${task.id})" style="background:#ffe6e6;border-radius:8px;">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+        taskContainer.appendChild(card);
+      });
+    }
+
+    // Escape HTML to prevent XSS when using innerHTML
+    function escapeHtml(text) {
+      return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    // Change status
+    window.changeStatus = function(id, status){
+      tasks = tasks.map(t => t.id === id ? {...t, status} : t);
+      localStorage.setItem('tm_tasks', JSON.stringify(tasks));
+      displayTasks();
+    }
+
+    // Delete task
+    window.deleteTask = function(id){
+      if(!confirm('Delete this task?')) return;
+      tasks = tasks.filter(t => t.id !== id);
+      localStorage.setItem('tm_tasks', JSON.stringify(tasks));
+      displayTasks();
+    }
+
+    // Filters and search
+    filterStatus.addEventListener('change', displayTasks);
+    searchInput.addEventListener('input', displayTasks);
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      filterStatus.value = 'all';
+      displayTasks();
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) closeTaskModal();
+    });
+
+    // Initial display
+    displayTasks();
+  </script>
+</body>
+</html>
